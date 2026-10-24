@@ -7,7 +7,7 @@
     <div class="absolute inset-0 z-0">
         <!-- Tall Atmospheric Low-Poly Elemental Codex & Blueprint Archive Background -->
         <img 
-            src="{{ asset('images/backgrounds/features-bg.jpg') }}" 
+            src="{{ asset('images/backgrounds/features-bg.webp') }}" 
             alt="Reaktoria Low-Poly Ancient Elemental Codex and Research Archive Background" 
             class="w-full h-full object-cover object-top select-none pointer-events-none opacity-25 sm:opacity-30 contrast-[0.88] saturate-[0.80] brightness-[1.02]"
             loading="lazy"
@@ -80,7 +80,7 @@
                 <!-- Alchemy Workbench Image Frame (Matches two stacked cards on the right with zero empty space below) -->
                 <div class="relative w-full overflow-hidden aspect-[16/10] lg:aspect-auto lg:flex-1 min-h-[240px] sm:min-h-[280px] lg:min-h-0 border-b border-[#D8CCA8]/80 bg-[#EFECE3]">
                     <img 
-                        src="{{ asset('images/chemistry-workbench.jpg') }}" 
+                        src="{{ asset('images/chemistry-workbench.webp') }}" 
                         alt="Reaktoria Low-Poly Medieval Alchemy Workbench with Glowing Reaction Flask and Elemental Crystals" 
                         class="absolute inset-0 w-full h-full object-cover object-center select-none"
                         loading="lazy"
@@ -179,7 +179,7 @@
                     <!-- Forging Artwork Frame -->
                     <div class="relative overflow-hidden sm:w-5/12 lg:w-full aspect-[16/9] sm:aspect-auto lg:aspect-[16/8] border-b sm:border-b-0 lg:border-b border-[#D8CCA8]/80 bg-[#EFECE3]">
                         <img 
-                            src="{{ asset('images/feature-forging.jpg') }}" 
+                            src="{{ asset('images/feature-forging.webp') }}" 
                             alt="Reaktoria Low-Poly Medieval Blacksmith Forging Glowing Elemental Weapon" 
                             class="w-full h-full object-cover object-center select-none"
                             loading="lazy"
@@ -237,7 +237,7 @@
                     <!-- Battle Artwork Frame -->
                     <div class="relative overflow-hidden sm:w-5/12 lg:w-full aspect-[16/9] sm:aspect-auto lg:aspect-[16/8] border-b sm:border-b-0 lg:border-b border-[#D8CCA8]/80 bg-[#EFECE3]">
                         <img 
-                            src="{{ asset('images/feature-battle.jpg') }}" 
+                            src="{{ asset('images/feature-battle.webp') }}" 
                             alt="Reaktoria Low-Poly Medieval Combat with Elemental Reaction Blade against Forest Creatures" 
                             class="w-full h-full object-cover object-center select-none"
                             loading="lazy"
@@ -293,7 +293,7 @@
                     <!-- Panoramic Realm Artwork -->
                     <div class="lg:col-span-7 relative overflow-hidden aspect-[16/9] lg:aspect-[16/9] border-b lg:border-b-0 lg:border-r border-[#D8CCA8]/80 bg-[#EFECE3]">
                         <img 
-                            src="{{ asset('images/realm-landscape.jpg') }}" 
+                            src="{{ asset('images/realm-landscape.webp') }}" 
                             alt="Reaktoria Low-Poly Medieval Explorable Realm Landscape with Village, Watermill, River, Bridge, Ruins and Mountains" 
                             class="w-full h-full object-cover object-center select-none"
                             loading="lazy"

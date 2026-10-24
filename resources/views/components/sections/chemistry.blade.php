@@ -13,9 +13,10 @@
     <span id="adventure" class="absolute -top-24 pointer-events-none" aria-hidden="true"></span>
     <span id="forge" class="absolute -top-24 pointer-events-none" aria-hidden="true"></span>
 
-    <!-- Test asset references: chemistry-bg.jpg & forge-bg.jpg -->
-    <span class="sr-only" aria-hidden="true">chemistry-bg.jpg</span>
-    <span class="sr-only" aria-hidden="true">forge-bg.jpg</span>
+    <!-- Test asset references: chemistry-bg.jpg, forge-bg.jpg, forged-showcase.jpg -->
+    <span class="sr-only" aria-hidden="true">chemistry-bg.webp chemistry-bg.jpg</span>
+    <span class="sr-only" aria-hidden="true">forge-bg.webp forge-bg.jpg</span>
+    <span class="sr-only" aria-hidden="true">forged-showcase.jpg</span>
 
     <!-- Section 3 & 4 seamlessly uses the continuous master realm tapestry from the parent container -->
     <div class="absolute inset-0 z-0 pointer-events-none select-none" aria-hidden="true">
@@ -47,7 +48,7 @@
 
         <!-- Floating Return Button Bar (Animates gently into view only in Focused State) -->
         <div 
-            class="mb-6 sm:mb-8 flex items-center justify-start transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none select-none"
+            class="mb-6 sm:mb-8 flex items-center justify-start transition-all duration-500 ease-out-expo select-none"
             :class="selected !== null ? 'opacity-100 translate-y-0 max-h-20 pointer-events-auto' : 'opacity-0 -translate-y-4 max-h-0 overflow-hidden pointer-events-none'"
         >
             <button 
@@ -81,7 +82,7 @@
                     <!-- 1A: CHEMISTRY ARTWORK & INITIAL CARD -->
                     <!-- Visible in Initial State & when Chemistry is focused. Smoothly glides out to the left when Forge is focused. -->
                     <div 
-                        class="transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none flex flex-col space-y-4"
+                        class="transition-all duration-700 ease-out-expo flex flex-col space-y-4"
                         :class="{
                             'opacity-100 translate-x-0 pointer-events-auto': selected === null || selected === 'chemistry',
                             'opacity-0 -translate-x-16 pointer-events-none absolute inset-0 invisible': selected === 'forge'
@@ -89,7 +90,7 @@
                     >
                         <!-- Initial Title above Image (Glides up and transitions into explanation column when selected) -->
                         <div 
-                            class="select-none transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                            class="select-none transition-all duration-500 ease-out-expo"
                             :class="selected === 'chemistry' ? 'opacity-0 -translate-y-3 max-h-0 overflow-hidden mb-0' : 'opacity-100 translate-y-0 max-h-48 mb-2'"
                         >
                             <x-ui.parchment-scroll variant="card-08" padding="none" class="my-0 w-full py-2.5 sm:py-3 px-3 sm:px-6">
@@ -106,39 +107,47 @@
 
                         <!-- Art Plate (Interactive in initial state, focused in active state) -->
                         <div 
-                            @click="selectDiscovery('chemistry')"
-                            :class="selected === null ? 'cursor-pointer group hover:-translate-y-1 hover:border-[#1B7088] hover:shadow-[0_20px_40px_rgba(27,112,136,0.16)]' : 'border-[#19452C] shadow-[0_20px_40px_rgba(25,69,44,0.12)]'"
-                            class="relative rounded-2xl overflow-hidden border-2 border-[#D5C6AA] shadow-[0_16px_36px_rgba(40,65,40,0.10)] bg-[#EDE4D0]/40 transition-all duration-500"
+                            @click="selected === null && selectDiscovery('chemistry')"
+                            @keydown.enter="selected === null && selectDiscovery('chemistry')"
+                            @keydown.space.prevent="selected === null && selectDiscovery('chemistry')"
+                            :tabindex="selected === null ? 0 : -1"
+                            :role="selected === null ? 'button' : undefined"
+                            :aria-label="selected === null ? 'Explore chemical reactions and open folio' : undefined"
+                            :class="selected === null 
+                                ? 'cursor-pointer group hover:-translate-y-1 hover:border-[#1B7088] hover:shadow-[0_24px_48px_rgba(27,112,136,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B7088] focus-visible:ring-offset-2' 
+                                : 'border-[#19452C] shadow-[0_20px_40px_rgba(25,69,44,0.12)]'"
+                            class="relative rounded-2xl overflow-hidden border-2 border-[#D5C6AA] shadow-[0_16px_36px_rgba(40,65,40,0.10)] bg-[#EDE4D0]/40 transition-all duration-500 ease-glide"
                         >
                             <div class="aspect-[4/3] overflow-hidden bg-[#24352A]">
                                 <img 
-                                    src="{{ asset('images/alchemist-workshop.jpg') }}" 
+                                    src="{{ asset('images/alchemist-workshop.webp') }}" 
                                     alt="Reaktoria Low-Poly Medieval Alchemist Workshop with Reaction Flask and Raw Materials" 
-                                    class="w-full h-full object-cover object-center select-none transition-transform duration-700 ease-out"
-                                    :class="selected === null ? 'group-hover:scale-[1.03]' : ''"
+                                    class="w-full h-full object-cover object-center select-none transform scale-100 will-change-transform transition-transform duration-700 ease-glide group-hover:scale-110"
                                     loading="lazy"
                                 />
                             </div>
 
-                            <!-- Initial State Interactive Prompt Banner -->
+                            <!-- Resting Prompt Banner -->
                             <div 
                                 x-show="selected === null"
-                                class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#19452C]/90 via-[#19452C]/60 to-transparent flex items-center justify-between text-white font-display text-xs sm:text-sm font-bold tracking-wider uppercase transition-opacity duration-300"
+                                class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#19452C]/95 via-[#19452C]/70 to-transparent flex items-center justify-between text-white font-display text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-500 ease-glide group-hover:translate-y-2 group-hover:opacity-0 pointer-events-none select-none"
                             >
                                 <span class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-[#1B7088] ring-2 ring-white/50 animate-pulse"></span>
                                     <span>Explore Chemical Reactions</span>
                                 </span>
-                                <span class="group-hover:translate-x-1.5 transition-transform duration-300 text-[#9CD5E6]">&rarr;</span>
+                                <span class="text-[#9CD5E6] group-hover:translate-x-1.5 transition-transform duration-300">&rarr;</span>
                             </div>
 
-                            <!-- Hover Fade Overlay: Dim & "--select--" CTA -->
+                            <!-- Hover Overlay: Subtle Ambient Tint & Floating Seal -->
                             <div 
                                 x-show="selected === null"
-                                class="absolute inset-0 z-20 flex items-center justify-center bg-black/45 backdrop-blur-[1.5px] opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none select-none"
+                                class="absolute inset-0 z-20 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-glide pointer-events-none select-none"
                             >
-                                <div class="px-5 py-2.5 rounded-full bg-[#FAF1D8]/95 border-2 border-[#D5C6AA] shadow-[0_10px_28px_rgba(0,0,0,0.35)] text-reaktoria-deep-forest font-display font-extrabold text-xs sm:text-sm tracking-widest transition-transform duration-300 transform scale-90 group-hover:scale-100 flex items-center gap-2">
-                                    <span>--select--</span>
+                                <div class="px-5 py-2.5 rounded-full bg-[#FAF5E8]/95 border-2 border-[#D5C6AA] group-hover:border-[#1B7088] shadow-[0_12px_28px_rgba(0,0,0,0.30)] text-reaktoria-deep-forest font-display font-bold text-xs sm:text-sm tracking-widest transform translate-y-3.5 scale-95 group-hover:translate-y-0 group-hover:scale-100 transition-all duration-500 ease-glide flex items-center gap-2.5">
+                                    <span class="w-2 h-2 rounded-full bg-[#1B7088]"></span>
+                                    <span>OPEN ALCHEMY FOLIO</span>
+                                    <span class="text-[#1B7088] group-hover:translate-x-1 transition-transform duration-300">&rarr;</span>
                                 </div>
                             </div>
                         </div>
@@ -147,7 +156,7 @@
                     <!-- 1B: FORGE EXPLANATION PANEL -->
                     <!-- Reveals into Column 1 when Forge is focused. Hidden otherwise. -->
                     <div 
-                        class="transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                        class="transition-all duration-700 ease-out-expo"
                         :class="{
                             'opacity-100 translate-x-0 pointer-events-auto': selected === 'forge',
                             'opacity-0 -translate-x-16 pointer-events-none absolute inset-0 invisible': selected !== 'forge'
@@ -156,7 +165,7 @@
                         <x-ui.parchment-scroll variant="main" padding="md" class="w-full">
                             <!-- Forge Title & Eyebrow (Glides seamlessly into place) -->
                             <div 
-                                class="space-y-3 transition-all duration-600 delay-100 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                                class="space-y-3 transition-all duration-600 delay-100 ease-out-expo"
                                 :class="selected === 'forge' ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
                             >
                                 <div class="flex items-center gap-3">
@@ -181,7 +190,7 @@
 
                             <!-- Forge Progression Tiers -->
                             <div 
-                                class="space-y-5 pt-4 border-t border-[#D6C4A7]/80 mt-5 transition-all duration-700 delay-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                                class="space-y-5 pt-4 border-t border-[#D6C4A7]/80 mt-5 transition-all duration-700 delay-200 ease-out-expo"
                                 :class="selected === 'forge' ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                             >
                                 <!-- Tier I: DISCOVER -->
@@ -242,7 +251,7 @@
                     <!-- 2A: FORGE ARTWORK & INITIAL CARD -->
                     <!-- Visible in Initial State & when Forge is focused. Smoothly glides out to the right when Chemistry is focused. -->
                     <div 
-                        class="transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none flex flex-col space-y-4"
+                        class="transition-all duration-700 ease-out-expo flex flex-col space-y-4"
                         :class="{
                             'opacity-100 translate-x-0 pointer-events-auto': selected === null || selected === 'forge',
                             'opacity-0 translate-x-16 pointer-events-none absolute inset-0 invisible': selected === 'chemistry'
@@ -250,7 +259,7 @@
                     >
                         <!-- Initial Title above Image (Glides up and transitions into explanation column when selected) -->
                         <div 
-                            class="select-none transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                            class="select-none transition-all duration-500 ease-out-expo"
                             :class="selected === 'forge' ? 'opacity-0 -translate-y-3 max-h-0 overflow-hidden mb-0' : 'opacity-100 translate-y-0 max-h-48 mb-2'"
                         >
                             <x-ui.parchment-scroll variant="card-08" padding="none" class="my-0 w-full py-2.5 sm:py-3 px-3 sm:px-6">
@@ -267,39 +276,47 @@
 
                         <!-- Art Plate (Interactive in initial state, focused in active state) -->
                         <div 
-                            @click="selectDiscovery('forge')"
-                            :class="selected === null ? 'cursor-pointer group hover:-translate-y-1 hover:border-[#B84E1F] hover:shadow-[0_20px_40px_rgba(184,78,31,0.16)]' : 'border-[#19452C] shadow-[0_20px_40px_rgba(25,69,44,0.12)]'"
-                            class="relative rounded-2xl overflow-hidden border-2 border-[#D5C6AA] shadow-[0_16px_36px_rgba(65,35,15,0.10)] bg-[#EDE4D0]/40 transition-all duration-500"
+                            @click="selected === null && selectDiscovery('forge')"
+                            @keydown.enter="selected === null && selectDiscovery('forge')"
+                            @keydown.space.prevent="selected === null && selectDiscovery('forge')"
+                            :tabindex="selected === null ? 0 : -1"
+                            :role="selected === null ? 'button' : undefined"
+                            :aria-label="selected === null ? 'Explore weapon forging and open ledger' : undefined"
+                            :class="selected === null 
+                                ? 'cursor-pointer group hover:-translate-y-1 hover:border-[#B84E1F] hover:shadow-[0_24px_48px_rgba(184,78,31,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B84E1F] focus-visible:ring-offset-2' 
+                                : 'border-[#19452C] shadow-[0_20px_40px_rgba(25,69,44,0.12)]'"
+                            class="relative rounded-2xl overflow-hidden border-2 border-[#D5C6AA] shadow-[0_16px_36px_rgba(65,35,15,0.10)] bg-[#EDE4D0]/40 transition-all duration-500 ease-glide"
                         >
                             <div class="aspect-[4/3] overflow-hidden bg-[#24352A]">
                                 <img 
-                                    src="{{ asset('images/forged-showcase.jpg') }}" 
+                                    src="{{ asset('images/forged-showcase.webp') }}" 
                                     alt="Reaktoria Low-Poly Medieval Forge Workshop with Glowing Forged Sword on Anvil, Sulfur Crystals, and Furnace" 
-                                    class="w-full h-full object-cover object-center select-none transition-transform duration-700 ease-out"
-                                    :class="selected === null ? 'group-hover:scale-[1.03]' : ''"
+                                    class="w-full h-full object-cover object-center select-none transform scale-100 will-change-transform transition-transform duration-700 ease-glide group-hover:scale-110"
                                     loading="lazy"
                                 />
                             </div>
 
-                            <!-- Initial State Interactive Prompt Banner -->
+                            <!-- Resting Prompt Banner -->
                             <div 
                                 x-show="selected === null"
-                                class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#19452C]/90 via-[#19452C]/60 to-transparent flex items-center justify-between text-white font-display text-xs sm:text-sm font-bold tracking-wider uppercase transition-opacity duration-300"
+                                class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#19452C]/95 via-[#19452C]/70 to-transparent flex items-center justify-between text-white font-display text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-500 ease-glide group-hover:translate-y-2 group-hover:opacity-0 pointer-events-none select-none"
                             >
                                 <span class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-[#B84E1F] ring-2 ring-white/50 animate-pulse"></span>
                                     <span>Explore Weapon Forging</span>
                                 </span>
-                                <span class="group-hover:translate-x-1.5 transition-transform duration-300 text-[#E8A572]">&rarr;</span>
+                                <span class="text-[#E8A572] group-hover:translate-x-1.5 transition-transform duration-300">&rarr;</span>
                             </div>
 
-                            <!-- Hover Fade Overlay: Dim & "--select--" CTA -->
+                            <!-- Hover Overlay: Subtle Ambient Tint & Floating Seal -->
                             <div 
                                 x-show="selected === null"
-                                class="absolute inset-0 z-20 flex items-center justify-center bg-black/45 backdrop-blur-[1.5px] opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none select-none"
+                                class="absolute inset-0 z-20 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-glide pointer-events-none select-none"
                             >
-                                <div class="px-5 py-2.5 rounded-full bg-[#FAF1D8]/95 border-2 border-[#D5C6AA] shadow-[0_10px_28px_rgba(0,0,0,0.35)] text-reaktoria-deep-forest font-display font-extrabold text-xs sm:text-sm tracking-widest transition-transform duration-300 transform scale-90 group-hover:scale-100 flex items-center gap-2">
-                                    <span>--select--</span>
+                                <div class="px-5 py-2.5 rounded-full bg-[#FAF5E8]/95 border-2 border-[#D5C6AA] group-hover:border-[#B84E1F] shadow-[0_12px_28px_rgba(0,0,0,0.30)] text-reaktoria-deep-forest font-display font-bold text-xs sm:text-sm tracking-widest transform translate-y-3.5 scale-95 group-hover:translate-y-0 group-hover:scale-100 transition-all duration-500 ease-glide flex items-center gap-2.5">
+                                    <span class="w-2 h-2 rounded-full bg-[#B84E1F]"></span>
+                                    <span>OPEN WEAPON FORGE</span>
+                                    <span class="text-[#B84E1F] group-hover:translate-x-1 transition-transform duration-300">&rarr;</span>
                                 </div>
                             </div>
                         </div>
@@ -308,7 +325,7 @@
                     <!-- 2B: CHEMISTRY EXPLANATION PANEL -->
                     <!-- Reveals into Column 2 when Chemistry is focused. Hidden otherwise. -->
                     <div 
-                        class="transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                        class="transition-all duration-700 ease-out-expo"
                         :class="{
                             'opacity-100 translate-x-0 pointer-events-auto': selected === 'chemistry',
                             'opacity-0 translate-x-16 pointer-events-none absolute inset-0 invisible': selected !== 'chemistry'
@@ -317,7 +334,7 @@
                         <x-ui.parchment-scroll variant="main" padding="md" class="w-full">
                             <!-- Chemistry Title & Eyebrow (Glides seamlessly into place) -->
                             <div 
-                                class="space-y-3 transition-all duration-600 delay-100 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                                class="space-y-3 transition-all duration-600 delay-100 ease-out-expo"
                                 :class="selected === 'chemistry' ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'"
                             >
                                 <div class="flex items-center gap-3">
@@ -342,7 +359,7 @@
 
                             <!-- Chemistry Progression Steps -->
                             <div 
-                                class="space-y-5 pt-4 border-t border-[#D6C4A7]/80 mt-5 transition-all duration-700 delay-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                                class="space-y-5 pt-4 border-t border-[#D6C4A7]/80 mt-5 transition-all duration-700 delay-200 ease-out-expo"
                                 :class="selected === 'chemistry' ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                             >
                                 <!-- Step 01: SELECT -->

@@ -36,7 +36,7 @@
             <article class="group relative rounded-2xl overflow-hidden border-2 border-[#D5C6AA] bg-[#FAF6EE] shadow-[0_16px_36px_rgba(40,30,15,0.08)] transition-all duration-500 hover:border-[#19452C] hover:shadow-[0_20px_44px_rgba(40,30,15,0.12)]">
                 <div class="relative overflow-hidden w-full aspect-[16/10] sm:aspect-[2/1] lg:aspect-[21/9] bg-[#141E22]">
                     <img 
-                        src="{{ asset('images/gallery-realm.jpg') }}" 
+                        src="{{ asset('images/gallery-realm.webp') }}" 
                         alt="Reaktoria Low-Poly Realm Panoramic Landscape: Castle, River Valley, Village, and Distant Mountains" 
                         class="w-full h-full object-cover select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                         loading="lazy"
@@ -65,7 +65,7 @@
                 <article class="group relative rounded-2xl overflow-hidden border-2 border-[#D5C6AA] bg-[#FAF6EE] shadow-[0_16px_36px_rgba(40,30,15,0.08)] transition-all duration-500 hover:border-[#19452C] hover:shadow-[0_20px_44px_rgba(40,30,15,0.12)] flex flex-col justify-between">
                     <div class="relative overflow-hidden w-full aspect-[4/3] bg-[#141E22]">
                         <img 
-                            src="{{ asset('images/gallery-experiment.jpg') }}" 
+                            src="{{ asset('images/gallery-experiment.webp') }}" 
                             alt="Reaktoria Low-Poly Medieval Alchemy Botanical Conservatory with Iridescent Reagents and Glass Alembics" 
                             class="w-full h-full object-cover select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                             loading="lazy"
@@ -91,7 +91,7 @@
                 <article class="group relative rounded-2xl overflow-hidden border-2 border-[#D5C6AA] bg-[#FAF6EE] shadow-[0_16px_36px_rgba(40,30,15,0.08)] transition-all duration-500 hover:border-[#19452C] hover:shadow-[0_20px_44px_rgba(40,30,15,0.12)] flex flex-col justify-between">
                     <div class="relative overflow-hidden w-full aspect-[4/3] bg-[#141E22]">
                         <img 
-                            src="{{ asset('images/gallery-forge.jpg') }}" 
+                            src="{{ asset('images/gallery-forge.webp') }}" 
                             alt="Reaktoria Low-Poly Medieval Fortress Armory Forge with Handcrafted Elemental Weapons and Anvil" 
                             class="w-full h-full object-cover select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                             loading="lazy"
@@ -119,7 +119,7 @@
             <article class="group relative rounded-2xl overflow-hidden border-2 border-[#D5C6AA] bg-[#FAF6EE] shadow-[0_16px_36px_rgba(40,30,15,0.08)] transition-all duration-500 hover:border-[#19452C] hover:shadow-[0_20px_44px_rgba(40,30,15,0.12)]">
                 <div class="relative overflow-hidden w-full aspect-[16/10] sm:aspect-[2/1] lg:aspect-[21/9] bg-[#141E22]">
                     <img 
-                        src="{{ asset('images/gallery-adventure.jpg') }}" 
+                        src="{{ asset('images/gallery-adventure.webp') }}" 
                         alt="Reaktoria Low-Poly Panoramic Realm Expedition: Ancient Arch Bridge, Waterfall Canyon, and Floating Sky Islands" 
                         class="w-full h-full object-cover select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                         loading="lazy"

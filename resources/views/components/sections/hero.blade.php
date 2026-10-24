@@ -3,7 +3,7 @@
     <!-- Environmental background -->
     <div class="absolute inset-0 z-0" aria-hidden="true">
         <img 
-            src="{{ asset('images/hero-environment.jpg') }}" 
+            src="{{ asset('images/hero-environment.webp') }}" 
             alt="" 
             class="w-full h-full object-cover object-center lg:object-[65%_center] select-none pointer-events-none"
         />

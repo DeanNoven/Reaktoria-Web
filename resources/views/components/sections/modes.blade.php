@@ -41,15 +41,15 @@
                 <!-- Background Image Layer -->
                 <div class="absolute inset-0 z-0 overflow-hidden">
                     <img 
-                        src="{{ asset('images/section7-campaign.jpg') }}" 
+                        src="{{ asset('images/section7-campaign.webp') }}" 
                         alt="Reaktoria Campaign Game Mode: Elemental Puzzle Challenge and Level Progression" 
                         class="w-full h-full object-cover object-[center_36%] select-none transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                         loading="lazy"
                     />
 
                     <!-- Atmospheric Gradient Overlay -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#0A130E] via-[#0E1A13]/85 via-50% to-transparent pointer-events-none"></div>
-                    <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/55 to-transparent pointer-events-none"></div>
+                    <div class="absolute opacity-0 group-hover:opacity-100 transition-all duration-500 ease-out inset-0 bg-linear-to-t from-[#0A130E] via-[#0E1A13]/85 via-50% to-transparent pointer-events-none"></div>
+                    <div class="absolute opacity-0 group-hover:opacity-100 transition-all duration-500 ease-out inset-x-0 top-0 h-32 bg-linear-to-b from-black/55 to-transparent pointer-events-none"></div>
                 </div>
 
                 <!-- Top Header Bar: Mode Label & Tag -->
@@ -57,51 +57,53 @@
                     <span class="font-display text-xs font-bold tracking-widest text-[#FCEBD9] uppercase">
                         01 &bull; CAMPAIGN
                     </span>
-
+                    
                     <span class="font-body text-xs font-semibold tracking-wider text-[#E2DACB] uppercase">
                         Progression Mode
                     </span>
                 </div>
+                
+                <div class="opacity-0 translate-y-32 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 ease-out">
+                    <!-- Bottom Content Area -->
+                    <div class="relative z-10 p-6 sm:p-8 space-y-5">
 
-                <!-- Bottom Content Area -->
-                <div class="relative z-10 p-6 sm:p-8 space-y-5">
+                        <!-- Headline & Description -->
+                        <div class="space-y-2.5">
+                            <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-[#FAF5EB] tracking-tight uppercase leading-tight group-hover:text-white transition-colors">
+                                PROGRESS THROUGH THE REALM.
+                            </h3>
 
-                    <!-- Headline & Description -->
-                    <div class="space-y-2.5">
-                        <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-[#FAF5EB] tracking-tight uppercase leading-tight group-hover:text-white transition-colors">
-                            PROGRESS THROUGH THE REALM.
-                        </h3>
+                            <p class="text-sm sm:text-base text-[#D3DDD1] leading-relaxed font-body">
+                                Take on a series of elemental challenges, solve each level through experimentation, and unlock new discoveries as you progress.
+                            </p>
+                        </div>
 
-                        <p class="text-sm sm:text-base text-[#D3DDD1] leading-relaxed font-body">
-                            Take on a series of elemental challenges, solve each level through experimentation, and unlock new discoveries as you progress.
-                        </p>
+                        <!-- Clean Unboxed Feature Highlights -->
+                        <div class="pt-4 border-t border-white/15 space-y-2.5 font-body text-xs text-[#D3DDD1]">
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-[#E06726] font-display font-bold">I.</span>
+                                <div>
+                                    <span class="text-white font-semibold">Elemental Challenges:</span>
+                                    <span class="text-[#D3DDD1]/80"> Solve environmental blockades using localized chemical reactions.</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-[#E06726] font-display font-bold">II.</span>
+                                <div>
+                                    <span class="text-white font-semibold">Discovery Milestones:</span>
+                                    <span class="text-[#D3DDD1]/80"> Unlock rare elemental specimens as rewards for overcoming hostile encounters.</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-[#E06726] font-display font-bold">III.</span>
+                                <div>
+                                    <span class="text-white font-semibold">Master Trials:</span>
+                                    <span class="text-[#D3DDD1]/80"> Test combined knowledge against complex alchemical puzzles across 12 distinct realm zones.</span>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
-
-                    <!-- Clean Unboxed Feature Highlights -->
-                    <div class="pt-4 border-t border-white/15 space-y-2.5 font-body text-xs text-[#D3DDD1]">
-                        <div class="flex items-start gap-2.5">
-                            <span class="text-[#E06726] font-display font-bold">I.</span>
-                            <div>
-                                <span class="text-white font-semibold">Elemental Challenges:</span>
-                                <span class="text-[#D3DDD1]/80"> Solve environmental blockades using localized chemical reactions.</span>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-2.5">
-                            <span class="text-[#E06726] font-display font-bold">II.</span>
-                            <div>
-                                <span class="text-white font-semibold">Discovery Milestones:</span>
-                                <span class="text-[#D3DDD1]/80"> Unlock rare elemental specimens as rewards for overcoming hostile encounters.</span>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-2.5">
-                            <span class="text-[#E06726] font-display font-bold">III.</span>
-                            <div>
-                                <span class="text-white font-semibold">Master Trials:</span>
-                                <span class="text-[#D3DDD1]/80"> Test combined knowledge against complex alchemical puzzles across 12 distinct realm zones.</span>
-                            </div>
-                        </div>
-                    </div>
-
                 </div>
 
             </div>
@@ -112,15 +114,15 @@
                 <!-- Background Image Layer -->
                 <div class="absolute inset-0 z-0 overflow-hidden">
                     <img 
-                        src="{{ asset('images/section7-creative.jpg') }}" 
+                        src="{{ asset('images/section7-creative.webp') }}" 
                         alt="Reaktoria Creative Game Mode: Free Elemental Chemistry Workspace and Synthesis" 
                         class="w-full h-full object-cover object-center select-none transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                         loading="lazy"
                     />
 
                     <!-- Atmospheric Gradient Overlay -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#081217] via-[#0D1D24]/85 via-50% to-transparent pointer-events-none"></div>
-                    <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/55 to-transparent pointer-events-none"></div>
+                    <div class="absolute opacity-0 group-hover:opacity-100 transition-all duration-500 ease-out inset-0 bg-linear-to-t from-[#0A130E] via-[#0E1A13]/85 via-50% to-transparent pointer-events-none"></div>
+                    <div class="absolute opacity-0 group-hover:opacity-100 transition-all duration-500 ease-out inset-x-0 top-0 h-32 bg-linear-to-b from-black/55 to-transparent pointer-events-none"></div>
                 </div>
 
                 <!-- Top Header Bar: Mode Label & Tag -->
@@ -134,47 +136,47 @@
                     </span>
                 </div>
 
-                <!-- Bottom Content Area -->
-                <div class="relative z-10 p-6 sm:p-8 space-y-5">
+                <div class="opacity-0 translate-y-32 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 ease-out">
+                    <!-- Bottom Content Area -->
+                    <div class="relative z-10 p-6 sm:p-8 space-y-5">
 
-                    <!-- Headline & Description -->
-                    <div class="space-y-2.5">
-                        <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-[#FAF5EB] tracking-tight uppercase leading-tight group-hover:text-white transition-colors">
-                            EXPERIMENT WITHOUT LIMITS.
-                        </h3>
+                        <!-- Headline & Description -->
+                        <div class="space-y-2.5">
+                            <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-[#FAF5EB] tracking-tight uppercase leading-tight group-hover:text-white transition-colors">
+                                EXPERIMENT WITHOUT LIMITS.
+                            </h3>
 
-                        <p class="text-sm sm:text-base text-[#CFDEE3] leading-relaxed font-body">
-                            Enter a space built for experimentation. Combine elements, test reactions, and forge unexpected creations with no fixed objective.
-                        </p>
+                            <p class="text-sm sm:text-base text-[#CFDEE3] leading-relaxed font-body">
+                                Enter a space built for experimentation. Combine elements, test reactions, and forge unexpected creations with no fixed objective.
+                            </p>
+                        </div>
+
+                        <!-- Clean Unboxed Feature Highlights -->
+                        <div class="pt-4 border-t border-white/15 space-y-2.5 font-body text-xs text-[#CFDEE3]">
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-[#42A9C6] font-display font-bold">I.</span>
+                                <div>
+                                    <span class="text-white font-semibold">Unlimited Reagents:</span>
+                                    <span class="text-[#CFDEE3]/80"> Full access to every discovered element with zero depletion.</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-[#42A9C6] font-display font-bold">II.</span>
+                                <div>
+                                    <span class="text-white font-semibold">Hypothesis Testing:</span>
+                                    <span class="text-[#CFDEE3]/80"> Test hypothetical formulas in the reaction vessel without penalty or fail-states.</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-[#42A9C6] font-display font-bold">III.</span>
+                                <div>
+                                    <span class="text-white font-semibold">Instant Forge &amp; Test:</span>
+                                    <span class="text-[#CFDEE3]/80"> Forge custom experimental weapons and immediately test impact against training targets.</span>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
-
-                    <!-- Clean Unboxed Feature Highlights -->
-                    <div class="pt-4 border-t border-white/15 space-y-2.5 font-body text-xs text-[#CFDEE3]">
-                        <div class="flex items-start gap-2.5">
-                            <span class="text-[#42A9C6] font-display font-bold">I.</span>
-                            <div>
-                                <span class="text-white font-semibold">Unlimited Reagents:</span>
-                                <span class="text-[#CFDEE3]/80"> Full access to every discovered element with zero depletion.</span>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-2.5">
-                            <span class="text-[#42A9C6] font-display font-bold">II.</span>
-                            <div>
-                                <span class="text-white font-semibold">Hypothesis Testing:</span>
-                                <span class="text-[#CFDEE3]/80"> Test hypothetical formulas in the reaction vessel without penalty or fail-states.</span>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-2.5">
-                            <span class="text-[#42A9C6] font-display font-bold">III.</span>
-                            <div>
-                                <span class="text-white font-semibold">Instant Forge &amp; Test:</span>
-                                <span class="text-[#CFDEE3]/80"> Forge custom experimental weapons and immediately test impact against training targets.</span>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
             </div>
 
         </div>

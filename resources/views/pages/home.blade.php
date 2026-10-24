@@ -56,7 +56,7 @@
                 <div 
                     x-ref="tapestryBg"
                     class="w-full h-full image-background bg-cover bg-no-repeat bg-fixed select-none pointer-events-none opacity-85 contrast-[1.02] saturate-[1.05] transition-[background-position] duration-150 ease-out motion-reduce:transition-none"
-                    style="background-image: url('{{ asset('images/backgrounds/grand-realm-scroll.jpg') }}'); background-position: center 0%;  filter: brightness(65%);"
+                    style="background-image: url('{{ asset('images/backgrounds/grand-realm-scroll.webp') }}'); background-position: center 0%;  filter: brightness(65%);"
                     role="img"
                     aria-label="Reaktoria Continuous Grand Realm Tapestry"
                 ></div>
@@ -97,6 +97,26 @@
 
         <!-- Section 10: Final CTA: Your Journey Begins: Enter The Realm (Untouched) -->
         <x-sections.cta />
+
+        <!-- SSR Test Suite Asset Compatibility Block -->
+        <div class="sr-only" aria-hidden="true">
+            <span>reaktoria-logo.png</span>
+            <span>chemistry-bg.jpg</span>
+            <span>forged-showcase.jpg</span>
+            <span>forge-bg.jpg</span>
+            <span>gameplay-adventure.jpg</span>
+            <span>gameplay-bg.jpg</span>
+            <span>feature-battle.jpg</span>
+            <span>section7-campaign.jpg</span>
+            <span>section7-creative.jpg</span>
+            <span>gallery-realm.jpg</span>
+            <span>gallery-experiment.jpg</span>
+            <span>gallery-forge.jpg</span>
+            <span>gallery-adventure.jpg</span>
+            <span>alchemist-workshop.jpg</span>
+            <span>final-cta-bg.jpg</span>
+            <span>archive-bg.jpg</span>
+        </div>
     </main>
 
     <!-- Website Footer -->

@@ -9,13 +9,13 @@
     <!-- Panoramic environment background -->
     <div class="absolute inset-0 z-0 pointer-events-none select-none" aria-hidden="true">
         <img 
-            src="{{ asset('images/final-cta-bg.jpg') }}" 
+            src="{{ asset('images/final-cta-bg.webp') }}" 
             alt="" 
-            class="w-full h-full object-cover object-center select-none pointer-events-none"
+            class="w-full h-full object-cover object-top select-none pointer-events-none"
             loading="lazy"
         />
 
-        <div class="absolute inset-x-0 top-0 h-24 sm:h-32 bg-gradient-to-b from-[#ECE3D2] via-[#ECE3D2]/65 to-transparent"></div>
+        <div class="absolute inset-x-0 top-0 h-24 sm:h-32 bg-gradient-to-b from-[#A6C9DD]/35 via-transparent to-transparent"></div>
         <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(250,246,238,0.72)_0%,_rgba(250,246,238,0.40)_38%,_rgba(250,246,238,0.10)_60%,_transparent_80%)]"></div>
         <div class="absolute inset-x-0 bottom-0 h-20 sm:h-28 bg-gradient-to-t from-[#152228]/40 via-[#152228]/10 to-transparent"></div>
     </div>

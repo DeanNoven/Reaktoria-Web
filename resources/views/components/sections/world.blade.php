@@ -38,7 +38,7 @@
                     <div class="relative rounded-2xl overflow-hidden border-2 border-[#D5C6AA] shadow-[0_16px_36px_rgba(40,65,40,0.12)] bg-[#EDE4D0]/40 transition-transform duration-500 hover:scale-[1.01]">
                         <div class="aspect-[16/10] overflow-hidden bg-[#24352A]">
                             <img 
-                                src="{{ asset('images/realm-landscape.jpg') }}" 
+                                src="{{ asset('images/realm-landscape.webp') }}" 
                                 alt="Reaktoria Low-Poly Medieval Explorable Realm Landscape with Village, Watermill, River, Bridge, Ruins and Mountains" 
                                 class="w-full h-full object-cover object-center select-none"
                                 loading="lazy"
@@ -101,7 +101,7 @@
                     <div class="relative rounded-2xl overflow-hidden border-2 border-[#D5C6AA] shadow-[0_16px_36px_rgba(40,65,40,0.12)] bg-[#EDE4D0]/40 transition-transform duration-500 hover:scale-[1.01]">
                         <div class="aspect-[16/10] overflow-hidden bg-[#24352A]">
                             <img 
-                                src="{{ asset('images/village-intro.jpg') }}" 
+                                src="{{ asset('images/village-intro.webp') }}" 
                                 alt="Reaktoria Low-Poly Medieval Village, River, and Alchemist Workshop in Wolfhaven Settlement" 
                                 class="w-full h-full object-cover object-center select-none"
                                 loading="lazy"

@@ -5,7 +5,7 @@
             'title' => 'THE REALM',
             'category' => 'WORLD ENVIRONMENT',
             'desc' => 'Sprawling river valleys and fortified citadels.',
-            'image' => 'images/gallery-realm.jpg',
+            'image' => 'images/gallery-realm.webp',
             'alt' => 'Reaktoria Panoramic Landscape: Castle, River Valley, and Distant Mountains',
         ],
         [
@@ -13,7 +13,7 @@
             'title' => 'THE EXPERIMENT',
             'category' => 'ALCHEMY WORKSPACE',
             'desc' => 'Botanical conservatory with bubbling reagent flasks.',
-            'image' => 'images/gallery-experiment.jpg',
+            'image' => 'images/gallery-experiment.webp',
             'alt' => 'Medieval Alchemy Botanical Conservatory with Iridescent Reagents',
         ],
         [
@@ -21,7 +21,7 @@
             'title' => 'THE FORGE',
             'category' => 'BLACKSMITH WORKSHOP',
             'desc' => 'High-heat thermal anvils shaping infused armaments.',
-            'image' => 'images/gallery-forge.jpg',
+            'image' => 'images/gallery-forge.webp',
             'alt' => 'Fortress Armory Forge with Handcrafted Elemental Weapons',
         ],
         [
@@ -29,7 +29,7 @@
             'title' => 'THE ADVENTURE',
             'category' => 'FIELD EXPLORATION',
             'desc' => 'Ancient aqueducts spanning misty waterfall chasms.',
-            'image' => 'images/gallery-adventure.jpg',
+            'image' => 'images/gallery-adventure.webp',
             'alt' => 'Expedition Across Ancient Arch Bridge and Waterfall Canyon',
         ],
         [
@@ -37,7 +37,7 @@
             'title' => 'THE OUTPOST',
             'category' => 'MEDIEVAL SETTLEMENT',
             'desc' => 'Rustic trading hamlets nestled under hand-carved timber.',
-            'image' => 'images/village-intro.jpg',
+            'image' => 'images/village-intro.webp',
             'alt' => 'Low-Poly Medieval Village with Timber Architecture and Mountain Backdrop',
         ],
         [
@@ -45,7 +45,7 @@
             'title' => 'THE HIGHLANDS',
             'category' => 'ALPINE BASTION',
             'desc' => 'Sunlit castle ramparts rising high above cloud valleys.',
-            'image' => 'images/hero-environment.jpg',
+            'image' => 'images/hero-environment.webp',
             'alt' => 'Alpine Castle Bastion Above Rolling Clouds and Pine Forests',
         ],
         [
@@ -53,7 +53,7 @@
             'title' => 'ELEMENTAL CLASH',
             'category' => 'FIELD COMBAT',
             'desc' => 'Dynamic tactical encounters driven by chemical catalysts.',
-            'image' => 'images/feature-battle.jpg',
+            'image' => 'images/feature-battle.webp',
             'alt' => 'Field Combat Encounter with Fire and Chemical Elemental Spells',
         ],
         [
@@ -61,47 +61,70 @@
             'title' => 'APOTHECARY LAB',
             'category' => 'RESEARCH CHAMBER',
             'desc' => 'Study desks lined with mortar pestles, scrolls, and mineral vials.',
-            'image' => 'images/alchemist-workshop.jpg',
+            'image' => 'images/alchemist-workshop.webp',
             'alt' => 'Medieval Alchemist Chamber Filled with Botanical Specimens and Jars',
         ],
     ];
 @endphp
 
-<!-- Section 9: Visual Archive (Billboard 3D Orbit Carousel - Always Frontal) -->
-<section id="gallery" class="relative py-16 sm:py-20 lg:py-28 overflow-hidden bg-gradient-to-b from-[#E9DFC9] via-[#F5EEDF] via-[#FAF6EE] to-[#ECE3D2]" aria-labelledby="gallery-heading">
+<!-- Section 9: Visual Archive (Billboard 3D Orbit Carousel - Realm Sky Environment) -->
+<section id="gallery" class="relative py-16 sm:py-20 lg:py-28 overflow-hidden bg-[#88B8D4]" aria-labelledby="gallery-heading">
 
     <!-- Anchor Aliases for Global Navigation (#gallery, #visual-archive) -->
     <span id="visual-archive" class="absolute -top-24 pointer-events-none" aria-hidden="true"></span>
 
-    <!-- Environmental ambient illumination layer -->
-    <div class="absolute inset-0 z-0 pointer-events-none select-none" aria-hidden="true">
-        <div class="absolute inset-x-0 top-0 h-28 sm:h-32 bg-gradient-to-b from-[#E9DFC9] to-transparent"></div>
-        <div class="absolute top-1/4 left-1/12 w-96 h-96 rounded-full bg-[radial-gradient(circle,_rgba(227,180,76,0.05)_0%,_transparent_70%)]"></div>
-        <div class="absolute bottom-1/4 right-1/12 w-96 h-96 rounded-full bg-[radial-gradient(circle,_rgba(66,169,198,0.05)_0%,_transparent_70%)]"></div>
-        <div class="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-[#ECE3D2] to-transparent"></div>
+    <!-- Panoramic Sky Environment Background (Realm Sky mirroring Section 10) -->
+    <div class="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+        <!-- Primary Stylized Low-Poly Sky Panorama Image -->
+        <img 
+            src="{{ asset('images/gallery-sky-bg.webp') }}" 
+            alt="" 
+            class="w-full h-full object-cover object-bottom select-none pointer-events-none opacity-95 contrast-[1.03] saturate-[1.05]"
+            loading="lazy"
+        />
+
+        <!-- Radiant Morning Sun Flare & Atmospheric Golden Glow (Upper Left, aligned with Section 10 sun) -->
+        <div class="absolute -top-16 -left-16 w-[36rem] h-[36rem] sm:w-[48rem] sm:h-[48rem] rounded-full bg-[radial-gradient(circle,_rgba(255,252,238,0.75)_0%,_rgba(255,236,170,0.42)_28%,_rgba(253,218,142,0.18)_52%,_transparent_75%)] blur-2xl pointer-events-none"></div>
+
+        <!-- Atmospheric Golden Godrays from Morning Dawn -->
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_12%_15%,_rgba(255,248,225,0.32)_0%,_transparent_68%)] pointer-events-none"></div>
+
+        <!-- Atmospheric Sky Depth Gradient: Soft morning dawn warmth to crystal azure -->
+        <div class="absolute inset-0 bg-gradient-to-r from-[#FFF6E5]/25 via-transparent to-[#609BC2]/15 pointer-events-none"></div>
+
+        <!-- Top Seamless Transition: Softly brings in warmth from Section 8 Elemental Archive parchment -->
+        <div class="absolute inset-x-0 top-0 h-28 sm:h-36 bg-gradient-to-b from-[#E9DFC9] via-[#E9DFC9]/70 to-transparent pointer-events-none"></div>
+
+        <!-- Bottom Seamless Transition: Merges into Section 10 sky landscape -->
+        <div class="absolute inset-x-0 bottom-0 h-28 sm:h-36 bg-gradient-to-t from-[#A6C9DD]/35 via-transparent to-transparent pointer-events-none"></div>
     </div>
 
     <!-- Section Header Container -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="max-w-3xl space-y-3.5">
-            <span class="text-xs font-bold font-display uppercase tracking-widest text-[#2F6B3C]">
-                VISUAL ARCHIVE
-            </span>
+            <!-- Eyebrow Pill -->
+            <div class="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#FAF6EE]/92 backdrop-blur-xs border border-[#D5C6AA] shadow-xs select-none">
+                <span class="text-xs font-mono font-bold tracking-widest text-[#235830] uppercase">
+                    VISUAL ARCHIVE
+                </span>
+            </div>
 
-            <h2 id="gallery-heading" class="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-reaktoria-deep-forest tracking-tight uppercase leading-[1.08]">
+            <h2 id="gallery-heading" class="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-reaktoria-deep-forest tracking-tight uppercase leading-[1.08] drop-shadow-[0_2px_4px_rgba(255,255,255,0.85)]">
                 A WORLD WORTH DISCOVERING.
             </h2>
 
-            <p class="text-sm sm:text-base lg:text-lg text-reaktoria-ink/80 leading-relaxed font-body">
+            <p class="text-sm sm:text-base lg:text-lg text-reaktoria-ink font-body leading-relaxed max-w-2xl drop-shadow-[0_1px_2px_rgba(255,255,255,0.7)]">
                 Explore the places, experiments, and creations that shape the Elemental Realm.
             </p>
 
             <!-- Interactive guidance badge -->
-            <div class="pt-1 flex items-center gap-2 text-xs font-semibold text-[#6E553B]">
-                <svg class="w-4 h-4 text-[#8C6211] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                </svg>
-                <span>Drag horizontally to orbit &bull; Hover card to inspect</span>
+            <div class="pt-1 flex items-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#FAF6EE]/85 backdrop-blur-xs border border-[#D5C6AA]/70 text-xs font-semibold text-[#5A4027] shadow-2xs">
+                    <svg class="w-4 h-4 text-[#8C6211] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                    </svg>
+                    <span>Drag horizontally to orbit &bull; Hover card to inspect</span>
+                </div>
             </div>
         </div>
     </div>

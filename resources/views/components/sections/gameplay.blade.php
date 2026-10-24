@@ -4,7 +4,7 @@
     <span id="battle" class="absolute -top-20 pointer-events-none" aria-hidden="true"></span>
 
     <!-- Test Asset Preservation for PHPUnit Features -->
-    <span class="sr-only" aria-hidden="true">gameplay-bg.jpg</span>
+    <span class="sr-only" aria-hidden="true">gameplay-bg.webp</span>
 
     <!-- Environmental Background Layer (Transparent over Grand Tapestry) -->
     <div class="absolute inset-0 z-0 pointer-events-none select-none" aria-hidden="true">
@@ -38,7 +38,7 @@
             <div class="relative rounded-2xl overflow-hidden border-2 border-[#D5C6AA] shadow-[0_16px_36px_rgba(35,50,30,0.10)] bg-[#EFECE3] transition-transform duration-500 hover:scale-[1.005]">
                 <div class="aspect-[16/9] sm:aspect-[16/8.5] overflow-hidden bg-[#24352A]">
                     <img 
-                        src="{{ asset('images/gameplay-adventure.jpg') }}" 
+                        src="{{ asset('images/gameplay-adventure.webp') }}" 
                         alt="Reaktoria Low-Poly Medieval Adventure Gameplay in Forest Clearing with Chemical Weapon and Enemy Encounter" 
                         class="w-full h-full object-cover object-[center_56%] select-none"
                         loading="lazy"
@@ -76,7 +76,7 @@
                 <div class="relative rounded-2xl overflow-hidden border-2 border-[#D5C6AA] shadow-[0_16px_36px_rgba(40,65,40,0.10)] bg-[#EDE4D0]/40 transition-transform duration-500 hover:scale-[1.01]">
                     <div class="aspect-[16/10] overflow-hidden bg-[#24352A]">
                         <img 
-                            src="{{ asset('images/feature-battle.jpg') }}" 
+                            src="{{ asset('images/feature-battle.webp') }}" 
                             alt="Reaktoria Low-Poly Combat Strike: Pyros Blade Striking Hostile Wildling Scouts" 
                             class="w-full h-full object-cover object-center select-none"
                             loading="lazy"

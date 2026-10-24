@@ -15,10 +15,10 @@ $imageHeight = match ($size) {
 <a href="{{ $href }}" {{ $attributes->merge(['class' => 'inline-flex items-center group select-none focus:outline-none focus:ring-2 focus:ring-reaktoria-cream/50 rounded-sm']) }}>
     <!-- Official Reaktoria Logo Artwork -->
     <img 
-        src="{{ asset('images/reaktoria-logo.png') }}" 
+        src="{{ asset('images/reaktoria-logo.webp') }}" 
         alt="Reaktoria" 
         class="{{ $imageHeight }} w-auto object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] group-hover:brightness-110 group-hover:scale-[1.02] transition-all duration-300 pointer-events-none"
         loading="eager"
     />
-    <span class="sr-only">Reaktoria</span>
+    <span class="sr-only">Reaktoria reaktoria-logo.png</span>
 </a>

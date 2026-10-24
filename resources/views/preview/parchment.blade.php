@@ -311,18 +311,18 @@
 
             @php
                 $galleryCards = [
-                    ['id' => 'card-01', 'name' => 'Dual Rolls Scroll', 'file' => 'card-01-dual-rolls.png', 'desc' => 'Dual vertical rolled cylinders on left & right with ragged deckle top/bottom edges.'],
-                    ['id' => 'card-02', 'name' => 'Top Roll & Ribbon', 'file' => 'card-02-top-roll-ribbon.png', 'desc' => 'Horizontal rolled scroll on top with hanging red swallowtail ribbon tab.'],
-                    ['id' => 'card-03', 'name' => 'Top Roll & Wax Seal', 'file' => 'card-03-top-roll-seal.png', 'desc' => 'Horizontal rolled scroll on top adorned with embossed crimson wax seal.'],
-                    ['id' => 'card-04', 'name' => 'Bottom Roll & Strap', 'file' => 'card-04-bot-roll-strap.png', 'desc' => 'Bottom horizontal scroll roll secured with a centered red fastening strap.'],
-                    ['id' => 'card-05', 'name' => 'Ornate Filigree Border', 'file' => 'card-05-ornate-border.png', 'desc' => 'Elegant flat manuscript with ornate fleur-de-lis header and footer emblems.'],
-                    ['id' => 'card-06', 'name' => 'Pinned & Curled Sheet', 'file' => 'card-06-pinned-curled.png', 'desc' => 'Pinned with brass tacket top-left, folded top-right and curled flap bottom-right.'],
-                    ['id' => 'card-07', 'name' => 'Dual Rolls & Ribbon Tab', 'file' => 'card-07-dual-rolls-ribbon.png', 'desc' => 'Left & right vertical rolls accented with a red bookmark ribbon tag.'],
-                    ['id' => 'card-08', 'name' => 'Dual Rolls Tied with Bow', 'file' => 'card-08-dual-rolls-tied.png', 'desc' => 'Dual vertical rolls with an illustrated red ribbon bow tied on left roll.'],
-                    ['id' => 'card-09', 'name' => 'Dual Rolls Ragged Tear (Wide)', 'file' => 'card-09-dual-rolls-ragged-wide.png', 'desc' => 'High-resolution wide left roll tied with bow, right roll featuring a dramatic torn deckle flap.'],
-                    ['id' => 'card-10', 'name' => 'Crimson Wax Seal Card (Wide)', 'file' => 'card-10-wax-seal-ribbon-wide.png', 'desc' => 'High-resolution wide deckled paper card with prominent crimson wax seal & swallowtail ribbon.'],
-                    ['id' => 'card-11', 'name' => 'Curled & Folded Corners', 'file' => 'card-11-curled-corners.png', 'desc' => 'Folded corner top-left and hand-drawn 3D curled roll flap bottom-right.'],
-                    ['id' => 'card-12', 'name' => 'Bookmark Ribbon Tab', 'file' => 'card-12-ribbon-tag.png', 'desc' => 'Classic rectangular deckled parchment with hanging red ribbon tab bookmark.'],
+                    ['id' => 'card-01', 'name' => 'Dual Rolls Scroll', 'file' => 'card-01-dual-rolls.webp', 'desc' => 'Dual vertical rolled cylinders on left & right with ragged deckle top/bottom edges.'],
+                    ['id' => 'card-02', 'name' => 'Top Roll & Ribbon', 'file' => 'card-02-top-roll-ribbon.webp', 'desc' => 'Horizontal rolled scroll on top with hanging red swallowtail ribbon tab.'],
+                    ['id' => 'card-03', 'name' => 'Top Roll & Wax Seal', 'file' => 'card-03-top-roll-seal.webp', 'desc' => 'Horizontal rolled scroll on top adorned with embossed crimson wax seal.'],
+                    ['id' => 'card-04', 'name' => 'Bottom Roll & Strap', 'file' => 'card-04-bot-roll-strap.webp', 'desc' => 'Bottom horizontal scroll roll secured with a centered red fastening strap.'],
+                    ['id' => 'card-05', 'name' => 'Ornate Filigree Border', 'file' => 'card-05-ornate-border.webp', 'desc' => 'Elegant flat manuscript with ornate fleur-de-lis header and footer emblems.'],
+                    ['id' => 'card-06', 'name' => 'Pinned & Curled Sheet', 'file' => 'card-06-pinned-curled.webp', 'desc' => 'Pinned with brass tacket top-left, folded top-right and curled flap bottom-right.'],
+                    ['id' => 'card-07', 'name' => 'Dual Rolls & Ribbon Tab', 'file' => 'card-07-dual-rolls-ribbon.webp', 'desc' => 'Left & right vertical rolls accented with a red bookmark ribbon tag.'],
+                    ['id' => 'card-08', 'name' => 'Dual Rolls Tied with Bow', 'file' => 'card-08-dual-rolls-tied.webp', 'desc' => 'Dual vertical rolls with an illustrated red ribbon bow tied on left roll.'],
+                    ['id' => 'card-09', 'name' => 'Dual Rolls Ragged Tear (Wide)', 'file' => 'card-09-dual-rolls-ragged-wide.webp', 'desc' => 'High-resolution wide left roll tied with bow, right roll featuring a dramatic torn deckle flap.'],
+                    ['id' => 'card-10', 'name' => 'Crimson Wax Seal Card (Wide)', 'file' => 'card-10-wax-seal-ribbon-wide.webp', 'desc' => 'High-resolution wide deckled paper card with prominent crimson wax seal & swallowtail ribbon.'],
+                    ['id' => 'card-11', 'name' => 'Curled & Folded Corners', 'file' => 'card-11-curled-corners.webp', 'desc' => 'Folded corner top-left and hand-drawn 3D curled roll flap bottom-right.'],
+                    ['id' => 'card-12', 'name' => 'Bookmark Ribbon Tab', 'file' => 'card-12-ribbon-tag.webp', 'desc' => 'Classic rectangular deckled parchment with hanging red ribbon tab bookmark.'],
                 ];
             @endphp
 
