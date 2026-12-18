@@ -56,7 +56,7 @@ class PlayerBaseStat extends Model
         return self::query()->firstOrCreate(
             ['id' => 1],
             [
-                'max_health' => 100.0,
+                'max_health' => 200.0,
                 'base_attack_power' => 45.0,
                 'attack_reach' => 2.0,
                 'walk_speed' => 5.0,

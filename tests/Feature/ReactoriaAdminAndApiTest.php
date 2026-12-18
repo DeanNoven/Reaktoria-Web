@@ -122,6 +122,40 @@ class ReactoriaAdminAndApiTest extends TestCase
         $weapons = collect($bootstrap->json('config.weapons'));
         $sword = $weapons->firstWhere('id', 'h2o_sword');
         $this->assertSame(1.45, $sword['base_damage_mult']);
+
+        // Option B: subsequent draft edit stays frozen on v1 until admin clicks Publish Config again
+        $this->patch("/admin/golems/{$golem->id}", [
+            'title' => 'Draft Golem Title',
+            'max_health' => 777,
+            'attack_damage' => 52,
+            'special_attack_damage' => 60,
+            'detection_range' => 16.5,
+            'attack_range' => $golem->attack_range,
+            'patrol_range' => $golem->patrol_range,
+            'attack_cooldown' => $golem->attack_cooldown,
+            'special_attack_cooldown' => $golem->special_attack_cooldown,
+            'special_attack_range' => $golem->special_attack_range,
+            'walk_speed' => $golem->walk_speed,
+            'chase_speed' => $golem->chase_speed,
+            'rotation_speed' => $golem->rotation_speed,
+            'spawn_x' => $golem->spawn_x,
+            'spawn_y' => $golem->spawn_y,
+            'spawn_z' => $golem->spawn_z,
+        ])->assertRedirect('/admin?tab=golems');
+
+        $stillV1 = $this->getJson('/api/v1/bootstrap?platform=desktop')->assertOk();
+        $stillV1->assertJsonPath('config_version', 1);
+        $earthV1 = collect($stillV1->json('config.golems'))->firstWhere('id', 'GolemEarth');
+        $this->assertSame(450, $earthV1['max_health']);
+
+        $this->post('/admin/publish', ['changelog' => 'Publish v2 draft'])
+            ->assertRedirect('/admin?tab=publish');
+
+        $nowV2 = $this->getJson('/api/v1/bootstrap?platform=desktop')->assertOk();
+        $nowV2->assertJsonPath('config_version', 2);
+        $earthV2 = collect($nowV2->json('config.golems'))->firstWhere('id', 'GolemEarth');
+        $this->assertSame(777, $earthV2['max_health']);
+        $this->assertSame('Draft Golem Title', $earthV2['title']);
     }
 
     public function test_godot_player_crud_progress_leaderboard_and_admin_ban_flow(): void
@@ -159,6 +193,11 @@ class ReactoriaAdminAndApiTest extends TestCase
                     'stage_best_times' => ['stage_1' => 42.5],
                     'unlocked_elements' => ['H', 'O', 'Mg', 'C', 'Na'],
                 ],
+                'creative' => [
+                    'best_survival_sec' => 245.5,
+                    'best_kills' => 11,
+                    'highest_tier' => 3,
+                ],
                 'loadout' => [
                     'slot_0_weapon_id' => 'h2o_sword',
                     'slot_1_weapon_id' => 'naoh_spear',
@@ -191,6 +230,15 @@ class ReactoriaAdminAndApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('entries.0.display_name', 'Aria')
             ->assertJsonPath('entries.0.best_time_sec', 31.4)
+            ->assertJsonPath('my_entry.rank', 1);
+
+        $this->withToken($token)
+            ->getJson('/api/v1/leaderboards/creative')
+            ->assertOk()
+            ->assertJsonPath('entries.0.display_name', 'Aria')
+            ->assertJsonPath('entries.0.best_survival_sec', 245.5)
+            ->assertJsonPath('entries.0.best_kills', 11)
+            ->assertJsonPath('entries.0.highest_tier', 3)
             ->assertJsonPath('my_entry.rank', 1);
 
         $this->post('/admin/unlock', ['access_code' => '0903']);

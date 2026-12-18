@@ -336,6 +336,17 @@ return new class extends Migration
             });
         }
 
+        if (! Schema::hasTable('player_creative_records')) {
+            Schema::create('player_creative_records', function (Blueprint $table): void {
+                $table->uuid('player_id')->primary();
+                $table->float('best_survival_sec')->default(0.0);
+                $table->integer('best_kills')->default(0);
+                $table->smallInteger('highest_tier')->default(1);
+                $table->timestampTz('updated_at')->useCurrent();
+                $table->foreign('player_id')->references('id')->on('players')->cascadeOnDelete();
+            });
+        }
+
         if (! Schema::hasTable('player_unlocked_elements')) {
             Schema::create('player_unlocked_elements', function (Blueprint $table): void {
                 $table->uuid('player_id');

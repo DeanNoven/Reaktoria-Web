@@ -124,6 +124,7 @@ class AdminPanelController extends Controller
     public function seedDefaults(): RedirectResponse
     {
         app(ReactoriaSeeder::class)->run();
+        ConfigReleaseService::invalidateCache();
 
         return redirect()
             ->route('admin.dashboard', ['tab' => 'golems'])
@@ -153,6 +154,7 @@ class AdminPanelController extends Controller
 
         $before = $golem->toArray();
         $golem->update($validated);
+        ConfigReleaseService::invalidateDraftCache();
         $this->logAudit('update', 'golem', $golem->id, $before, $golem->fresh()?->toArray());
 
         return redirect()
@@ -172,6 +174,7 @@ class AdminPanelController extends Controller
 
         $before = $weapon->toArray();
         $weapon->update($validated);
+        ConfigReleaseService::invalidateDraftCache();
         $this->logAudit('update', 'weapon', $weapon->id, $before, $weapon->fresh()?->toArray());
 
         return redirect()
@@ -197,6 +200,7 @@ class AdminPanelController extends Controller
         $stats = PlayerBaseStat::current();
         $before = $stats->toArray();
         $stats->update($validated);
+        ConfigReleaseService::invalidateDraftCache();
         $this->logAudit('update', 'player_base_stats', '1', $before, $stats->fresh()?->toArray());
 
         return redirect()
@@ -214,6 +218,7 @@ class AdminPanelController extends Controller
 
         $before = $stage->toArray();
         $stage->update($validated);
+        ConfigReleaseService::invalidateDraftCache();
         $this->logAudit('update', 'campaign_stage', $stage->id, $before, $stage->fresh()?->toArray());
 
         return redirect()
@@ -315,6 +320,7 @@ class AdminPanelController extends Controller
             'min_client_version' => $validated['min_client_version'],
             'announcement_text' => (string) ($validated['announcement_text'] ?? ''),
         ]);
+        ConfigReleaseService::invalidateAppSettingsCache();
 
         $this->logAudit('update', 'app_settings', '1', $before, $settings->only(['maintenance_mode', 'maintenance_message', 'min_client_version', 'announcement_text']));
 

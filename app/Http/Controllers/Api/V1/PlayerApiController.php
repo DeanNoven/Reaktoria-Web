@@ -8,6 +8,7 @@ use App\Models\Player;
 use App\Models\PlayerCampaignProgress;
 use App\Models\PlayerLoadout;
 use App\Models\PlayerStageProgress;
+use App\Services\ConfigReleaseService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,10 +19,12 @@ class PlayerApiController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
+        $refs = ConfigReleaseService::getStaticRefs();
+
         $validated = $request->validate([
             'device_id' => ['required', 'string', 'min:8', 'max:128'],
             'display_name' => ['required', 'string', 'min:2', 'max:20'],
-            'emblem_id' => ['nullable', 'string', 'max:16', Rule::exists('profile_emblems', 'id')],
+            'emblem_id' => ['nullable', 'string', 'max:16', Rule::in($refs['profile_emblems'])],
             'title' => ['nullable', 'string', 'max:40'],
         ]);
 
@@ -37,7 +40,9 @@ class PlayerApiController extends Controller
             $player->forceFill(['last_seen_at' => now()])->save();
         } else {
             $created = true;
-            $player = DB::transaction(function () use ($deviceHash, $validated): Player {
+            $starters = $refs['starter_elements'];
+            $player = DB::transaction(function () use ($deviceHash, $validated, $starters): Player {
+                $now = now();
                 $emblemId = $validated['emblem_id'] ?? 'flask';
                 $title = $validated['title'] ?? 'Alkemis Pemula';
 
@@ -47,7 +52,7 @@ class PlayerApiController extends Controller
                     'emblem_id' => $emblemId,
                     'title' => $title,
                     'status' => 'active',
-                    'last_seen_at' => now(),
+                    'last_seen_at' => $now,
                 ]);
 
                 PlayerCampaignProgress::query()->create([
@@ -55,16 +60,16 @@ class PlayerApiController extends Controller
                     'highest_unlocked_stage' => 0,
                 ]);
 
-                $starters = DB::table('elements')
-                    ->where('is_starter', true)
-                    ->pluck('symbol');
-
-                foreach ($starters as $symbol) {
-                    DB::table('player_unlocked_elements')->insertOrIgnore([
-                        'player_id' => $newPlayer->id,
-                        'element_symbol' => $symbol,
-                        'unlocked_at' => now(),
-                    ]);
+                if (! empty($starters)) {
+                    $starterRows = [];
+                    foreach ($starters as $symbol) {
+                        $starterRows[] = [
+                            'player_id' => $newPlayer->id,
+                            'element_symbol' => $symbol,
+                            'unlocked_at' => $now,
+                        ];
+                    }
+                    DB::table('player_unlocked_elements')->insertOrIgnore($starterRows);
                 }
 
                 PlayerLoadout::query()->create([
@@ -97,11 +102,12 @@ class PlayerApiController extends Controller
     public function update(Request $request, Player $player): JsonResponse
     {
         $this->authorizePlayer($request, $player);
+        $refs = ConfigReleaseService::getStaticRefs();
 
         $validated = $request->validate([
             'display_name' => ['sometimes', 'string', 'min:2', 'max:20'],
-            'emblem_id' => ['sometimes', 'string', 'max:16', Rule::exists('profile_emblems', 'id')],
-            'title' => ['sometimes', 'string', 'max:40', Rule::exists('profile_titles', 'label')],
+            'emblem_id' => ['sometimes', 'string', 'max:16', Rule::in($refs['profile_emblems'])],
+            'title' => ['sometimes', 'string', 'max:40', Rule::in($refs['profile_titles'])],
         ]);
 
         if (isset($validated['display_name'])) {
@@ -120,6 +126,7 @@ class PlayerApiController extends Controller
     public function syncProgress(Request $request, Player $player): JsonResponse
     {
         $this->authorizePlayer($request, $player);
+        $refs = ConfigReleaseService::getStaticRefs();
 
         $validated = $request->validate([
             'campaign' => ['sometimes', 'array'],
@@ -127,9 +134,13 @@ class PlayerApiController extends Controller
             'campaign.cleared_stages' => ['sometimes', 'array'],
             'campaign.stage_best_times' => ['sometimes', 'array'],
             'campaign.unlocked_elements' => ['sometimes', 'array'],
+            'creative' => ['sometimes', 'array'],
+            'creative.best_survival_sec' => ['sometimes', 'numeric', 'min:0'],
+            'creative.best_kills' => ['sometimes', 'integer', 'min:0'],
+            'creative.highest_tier' => ['sometimes', 'integer', 'min:1'],
             'loadout' => ['sometimes', 'array'],
-            'loadout.slot_0_weapon_id' => ['nullable', 'string', 'max:32', Rule::exists('weapons', 'id')],
-            'loadout.slot_1_weapon_id' => ['nullable', 'string', 'max:32', Rule::exists('weapons', 'id')],
+            'loadout.slot_0_weapon_id' => ['nullable', 'string', 'max:32', Rule::in($refs['weapons'])],
+            'loadout.slot_1_weapon_id' => ['nullable', 'string', 'max:32', Rule::in($refs['weapons'])],
             'loadout.active_slot' => ['sometimes', 'integer', 'in:0,1'],
             'achievements' => ['sometimes', 'array'],
             'achievements.unlocked' => ['sometimes', 'array'],
@@ -143,8 +154,9 @@ class PlayerApiController extends Controller
             'settings.hud_layout' => ['sometimes', 'array'],
         ]);
 
-        DB::transaction(function () use ($player, $validated): void {
-            $player->forceFill(['last_seen_at' => now()])->save();
+        DB::transaction(function () use ($player, $validated, $refs): void {
+            $now = now();
+            $player->forceFill(['last_seen_at' => $now])->save();
 
             if (isset($validated['campaign'])) {
                 $camp = $validated['campaign'];
@@ -154,99 +166,169 @@ class PlayerApiController extends Controller
                     (int) ($camp['highest_unlocked_stage'] ?? 0)
                 );
 
-                PlayerCampaignProgress::query()->updateOrCreate(
-                    ['player_id' => $player->id],
-                    ['highest_unlocked_stage' => $highest]
+                DB::table('player_campaign_progress')->upsert(
+                    [[
+                        'player_id' => $player->id,
+                        'highest_unlocked_stage' => $highest,
+                        'updated_at' => $now,
+                    ]],
+                    ['player_id'],
+                    ['highest_unlocked_stage', 'updated_at']
                 );
 
-                $validStages = DB::table('campaign_stages')->pluck('id')->all();
+                $validStages = $refs['campaign_stages'];
                 $clearedStages = $camp['cleared_stages'] ?? [];
                 $bestTimes = $camp['stage_best_times'] ?? [];
 
+                $incomingStageIds = [];
                 foreach ($validStages as $stageId) {
                     $isCleared = (bool) ($clearedStages[$stageId] ?? false);
                     $incomingTime = isset($bestTimes[$stageId]) ? (float) $bestTimes[$stageId] : null;
                     if ($incomingTime !== null && $incomingTime < 2.0) {
                         $incomingTime = null;
                     }
-
-                    if (! $isCleared && $incomingTime === null) {
-                        continue;
+                    if ($isCleared || $incomingTime !== null) {
+                        $incomingStageIds[$stageId] = ['cleared' => $isCleared, 'time' => $incomingTime];
                     }
+                }
 
-                    $existingStage = PlayerStageProgress::query()
+                if (! empty($incomingStageIds)) {
+                    $existingStages = PlayerStageProgress::query()
                         ->where('player_id', $player->id)
-                        ->where('stage_id', $stageId)
-                        ->first();
+                        ->whereIn('stage_id', array_keys($incomingStageIds))
+                        ->get()
+                        ->keyBy('stage_id');
 
-                    $bestTime = $existingStage?->best_time_sec;
-                    if ($incomingTime !== null) {
-                        $bestTime = $bestTime === null ? $incomingTime : min($bestTime, $incomingTime);
+                    $stageUpsertRows = [];
+                    foreach ($incomingStageIds as $stageId => $inc) {
+                        $existingStage = $existingStages->get($stageId);
+                        $bestTime = $existingStage?->best_time_sec;
+                        if ($inc['time'] !== null) {
+                            $bestTime = $bestTime === null ? $inc['time'] : min($bestTime, $inc['time']);
+                        }
+
+                        $stageUpsertRows[] = [
+                            'player_id' => $player->id,
+                            'stage_id' => $stageId,
+                            'is_cleared' => ($existingStage?->is_cleared ?? false) || $inc['cleared'],
+                            'best_time_sec' => $bestTime,
+                            'clear_count' => $existingStage?->clear_count ?? ($inc['cleared'] ? 1 : 0),
+                            'first_cleared_at' => $existingStage?->first_cleared_at ?? ($inc['cleared'] ? $now : null),
+                            'updated_at' => $now,
+                        ];
                     }
 
-                    DB::table('player_stage_progress')->updateOrInsert(
-                        ['player_id' => $player->id, 'stage_id' => $stageId],
-                        [
-                            'is_cleared' => ($existingStage?->is_cleared ?? false) || $isCleared,
-                            'best_time_sec' => $bestTime,
-                            'clear_count' => $existingStage?->clear_count ?? ($isCleared ? 1 : 0),
-                            'first_cleared_at' => $existingStage?->first_cleared_at ?? ($isCleared ? now() : null),
-                            'updated_at' => now(),
-                        ]
+                    DB::table('player_stage_progress')->upsert(
+                        $stageUpsertRows,
+                        ['player_id', 'stage_id'],
+                        ['is_cleared', 'best_time_sec', 'clear_count', 'first_cleared_at', 'updated_at']
                     );
                 }
 
                 if (! empty($camp['unlocked_elements'])) {
-                    $validElements = DB::table('elements')->pluck('symbol')->all();
+                    $validElements = array_flip($refs['elements']);
+                    $elRows = [];
                     foreach ($camp['unlocked_elements'] as $symbol) {
-                        if (in_array($symbol, $validElements, true)) {
-                            DB::table('player_unlocked_elements')->insertOrIgnore([
+                        $sym = (string) $symbol;
+                        if (isset($validElements[$sym])) {
+                            $elRows[$sym] = [
                                 'player_id' => $player->id,
-                                'element_symbol' => $symbol,
-                                'unlocked_at' => now(),
-                            ]);
+                                'element_symbol' => $sym,
+                                'unlocked_at' => $now,
+                            ];
                         }
                     }
+                    if (! empty($elRows)) {
+                        DB::table('player_unlocked_elements')->insertOrIgnore(array_values($elRows));
+                    }
+                }
+            }
+
+            if (isset($validated['creative'])) {
+                $cr = $validated['creative'];
+                $inSec = (float) ($cr['best_survival_sec'] ?? 0.0);
+                $inKills = (int) ($cr['best_kills'] ?? 0);
+                $inTier = (int) ($cr['highest_tier'] ?? 1);
+
+                if ($inSec > 0.0 || $inKills > 0 || $inTier > 1) {
+                    $existingCr = DB::table('player_creative_records')
+                        ->where('player_id', $player->id)
+                        ->first();
+
+                    $bestSec = max((float) ($existingCr?->best_survival_sec ?? 0.0), $inSec);
+                    $bestKills = max((int) ($existingCr?->best_kills ?? 0), $inKills);
+                    $highestTier = max((int) ($existingCr?->highest_tier ?? 1), $inTier);
+
+                    DB::table('player_creative_records')->upsert(
+                        [[
+                            'player_id' => $player->id,
+                            'best_survival_sec' => $bestSec,
+                            'best_kills' => $bestKills,
+                            'highest_tier' => $highestTier,
+                            'updated_at' => $now,
+                        ]],
+                        ['player_id'],
+                        ['best_survival_sec', 'best_kills', 'highest_tier', 'updated_at']
+                    );
                 }
             }
 
             if (isset($validated['loadout'])) {
                 $ld = $validated['loadout'];
-                PlayerLoadout::query()->updateOrCreate(
-                    ['player_id' => $player->id],
-                    [
+                DB::table('player_loadouts')->upsert(
+                    [[
+                        'player_id' => $player->id,
                         'slot_0_weapon_id' => ! empty($ld['slot_0_weapon_id']) ? $ld['slot_0_weapon_id'] : 'h2o_sword',
                         'slot_1_weapon_id' => ! empty($ld['slot_1_weapon_id']) ? $ld['slot_1_weapon_id'] : null,
                         'active_slot' => (int) ($ld['active_slot'] ?? 0),
-                    ]
+                        'updated_at' => $now,
+                    ]],
+                    ['player_id'],
+                    ['slot_0_weapon_id', 'slot_1_weapon_id', 'active_slot', 'updated_at']
                 );
             }
 
             if (isset($validated['achievements'])) {
                 $ach = $validated['achievements'];
-                $validAch = DB::table('achievements')->pluck('id')->all();
+                $validAch = array_flip($refs['achievements']);
 
+                $achRows = [];
                 foreach ($ach['unlocked'] ?? [] as $achId => $ts) {
-                    if (in_array($achId, $validAch, true)) {
-                        $unlockedAt = is_numeric($ts) && (int) $ts > 0 ? Carbon::createFromTimestamp((int) $ts) : now();
-                        DB::table('player_achievements')->insertOrIgnore([
+                    $aid = (string) $achId;
+                    if (isset($validAch[$aid])) {
+                        $unlockedAt = is_numeric($ts) && (int) $ts > 0 ? Carbon::createFromTimestamp((int) $ts) : $now;
+                        $achRows[] = [
                             'player_id' => $player->id,
-                            'achievement_id' => (string) $achId,
+                            'achievement_id' => $aid,
                             'unlocked_at' => $unlockedAt,
-                        ]);
+                        ];
                     }
                 }
+                if (! empty($achRows)) {
+                    DB::table('player_achievements')->insertOrIgnore($achRows);
+                }
 
+                $statRows = [];
                 foreach ($ach['stats'] ?? [] as $statKey => $statVal) {
                     $key = substr((string) $statKey, 0, 40);
                     if ($key !== '') {
-                        DB::table('player_achievement_stats')->updateOrInsert(
-                            ['player_id' => $player->id, 'stat_key' => $key],
-                            ['stat_value' => max(0, (int) $statVal), 'updated_at' => now()]
-                        );
+                        $statRows[] = [
+                            'player_id' => $player->id,
+                            'stat_key' => $key,
+                            'stat_value' => max(0, (int) $statVal),
+                            'updated_at' => $now,
+                        ];
                     }
                 }
+                if (! empty($statRows)) {
+                    DB::table('player_achievement_stats')->upsert(
+                        $statRows,
+                        ['player_id', 'stat_key'],
+                        ['stat_value', 'updated_at']
+                    );
+                }
 
+                $setRows = [];
                 foreach ($ach['sets'] ?? [] as $setKey => $items) {
                     $sKey = substr((string) $setKey, 0, 40);
                     if ($sKey === '' || ! is_array($items)) {
@@ -255,14 +337,17 @@ class PlayerApiController extends Controller
                     foreach ($items as $itemVal) {
                         $val = substr((string) $itemVal, 0, 64);
                         if ($val !== '') {
-                            DB::table('player_achievement_sets')->insertOrIgnore([
+                            $setRows[$sKey.'|'.$val] = [
                                 'player_id' => $player->id,
                                 'set_key' => $sKey,
                                 'item_value' => $val,
-                                'recorded_at' => now(),
-                            ]);
+                                'recorded_at' => $now,
+                            ];
                         }
                     }
+                }
+                if (! empty($setRows)) {
+                    DB::table('player_achievement_sets')->insertOrIgnore(array_values($setRows));
                 }
             }
 
@@ -270,14 +355,17 @@ class PlayerApiController extends Controller
                 $stg = $validated['settings'];
                 $profile = $stg['device_profile'] ?? 'desktop';
 
-                DB::table('player_settings')->updateOrInsert(
-                    ['player_id' => $player->id, 'device_profile' => $profile],
-                    [
+                DB::table('player_settings')->upsert(
+                    [[
+                        'player_id' => $player->id,
+                        'device_profile' => $profile,
                         'master_volume' => (float) ($stg['master_volume'] ?? 1.0),
                         'mouse_sensitivity' => (float) ($stg['mouse_sensitivity'] ?? 0.003),
                         'touch_controls_mode' => (int) ($stg['touch_controls_mode'] ?? 0),
-                        'updated_at' => now(),
-                    ]
+                        'updated_at' => $now,
+                    ]],
+                    ['player_id', 'device_profile'],
+                    ['master_volume', 'mouse_sensitivity', 'touch_controls_mode', 'updated_at']
                 );
 
                 if (isset($stg['hud_layout']) && is_array($stg['hud_layout'])) {
@@ -286,18 +374,22 @@ class PlayerApiController extends Controller
                         ->where('device_profile', $profile)
                         ->delete();
 
+                    $hudRows = [];
                     foreach ($stg['hud_layout'] as $itemId => $item) {
                         if (! is_array($item) || ! isset($item['x'], $item['y'])) {
                             continue;
                         }
-                        DB::table('player_hud_items')->insert([
+                        $hudRows[] = [
                             'player_id' => $player->id,
                             'device_profile' => $profile,
                             'item_id' => substr((string) $itemId, 0, 32),
                             'pos_x' => max(0.0, min(1.0, (float) $item['x'])),
                             'pos_y' => max(0.0, min(1.0, (float) $item['y'])),
                             'scale' => max(0.6, min(1.6, (float) ($item['scale'] ?? 1.0))),
-                        ]);
+                        ];
+                    }
+                    if (! empty($hudRows)) {
+                        DB::table('player_hud_items')->insert($hudRows);
                     }
                 }
             }
@@ -309,21 +401,23 @@ class PlayerApiController extends Controller
     public function storeBattleRun(Request $request, Player $player): JsonResponse
     {
         $this->authorizePlayer($request, $player);
+        $refs = ConfigReleaseService::getStaticRefs();
 
         $validated = $request->validate([
             'mode' => ['required', 'string', Rule::in(['campaign', 'creative'])],
-            'stage_id' => ['nullable', 'string', 'max:16', Rule::exists('campaign_stages', 'id')],
+            'stage_id' => ['nullable', 'string', 'max:16', Rule::in($refs['campaign_stages'])],
             'result' => ['required', 'string', Rule::in(['victory', 'defeat', 'abandoned'])],
             'duration_sec' => ['required', 'numeric', 'min:0'],
             'damage_taken_count' => ['sometimes', 'integer', 'min:0'],
             'enemies_defeated' => ['sometimes', 'integer', 'min:0'],
             'total_enemies' => ['sometimes', 'integer', 'min:0'],
-            'slot_0_weapon_id' => ['nullable', 'string', 'max:32', Rule::exists('weapons', 'id')],
-            'slot_1_weapon_id' => ['nullable', 'string', 'max:32', Rule::exists('weapons', 'id')],
+            'slot_0_weapon_id' => ['nullable', 'string', 'max:32', Rule::in($refs['weapons'])],
+            'slot_1_weapon_id' => ['nullable', 'string', 'max:32', Rule::in($refs['weapons'])],
         ]);
 
         $run = DB::transaction(function () use ($player, $validated): BattleRun {
-            $player->forceFill(['last_seen_at' => now()])->save();
+            $now = now();
+            $player->forceFill(['last_seen_at' => $now])->save();
 
             $createdRun = BattleRun::query()->create([
                 'player_id' => $player->id,
@@ -336,7 +430,7 @@ class PlayerApiController extends Controller
                 'total_enemies' => (int) ($validated['total_enemies'] ?? 0),
                 'slot_0_weapon_id' => $validated['slot_0_weapon_id'] ?? null,
                 'slot_1_weapon_id' => $validated['slot_1_weapon_id'] ?? null,
-                'played_at' => now(),
+                'played_at' => $now,
             ]);
 
             if (
@@ -355,15 +449,34 @@ class PlayerApiController extends Controller
                     ? $newDuration
                     : min($existing->best_time_sec, $newDuration);
 
-                DB::table('player_stage_progress')->updateOrInsert(
-                    ['player_id' => $player->id, 'stage_id' => $validated['stage_id']],
-                    [
+                DB::table('player_stage_progress')->upsert(
+                    [[
+                        'player_id' => $player->id,
+                        'stage_id' => $validated['stage_id'],
                         'is_cleared' => true,
                         'best_time_sec' => $best,
                         'clear_count' => ($existing?->clear_count ?? 0) + 1,
-                        'first_cleared_at' => $existing?->first_cleared_at ?? now(),
-                        'updated_at' => now(),
-                    ]
+                        'first_cleared_at' => $existing?->first_cleared_at ?? $now,
+                        'updated_at' => $now,
+                    ]],
+                    ['player_id', 'stage_id'],
+                    ['is_cleared', 'best_time_sec', 'clear_count', 'first_cleared_at', 'updated_at']
+                );
+            } elseif ($validated['mode'] === 'creative' && (float) $validated['duration_sec'] > 0.0) {
+                $existingCr = DB::table('player_creative_records')
+                    ->where('player_id', $player->id)
+                    ->first();
+
+                DB::table('player_creative_records')->upsert(
+                    [[
+                        'player_id' => $player->id,
+                        'best_survival_sec' => max((float) ($existingCr?->best_survival_sec ?? 0.0), (float) $validated['duration_sec']),
+                        'best_kills' => max((int) ($existingCr?->best_kills ?? 0), (int) ($validated['enemies_defeated'] ?? 0)),
+                        'highest_tier' => (int) ($existingCr?->highest_tier ?? 1),
+                        'updated_at' => $now,
+                    ]],
+                    ['player_id'],
+                    ['best_survival_sec', 'best_kills', 'highest_tier', 'updated_at']
                 );
             }
 
@@ -376,23 +489,33 @@ class PlayerApiController extends Controller
     public function resetProgress(Request $request, Player $player): JsonResponse
     {
         $this->authorizePlayer($request, $player);
+        $starters = ConfigReleaseService::getStaticRefs()['starter_elements'];
 
-        DB::transaction(function () use ($player): void {
-            PlayerCampaignProgress::query()->updateOrCreate(
-                ['player_id' => $player->id],
-                ['highest_unlocked_stage' => 0]
+        DB::transaction(function () use ($player, $starters): void {
+            $now = now();
+            DB::table('player_campaign_progress')->upsert(
+                [[
+                    'player_id' => $player->id,
+                    'highest_unlocked_stage' => 0,
+                    'updated_at' => $now,
+                ]],
+                ['player_id'],
+                ['highest_unlocked_stage', 'updated_at']
             );
 
             DB::table('player_stage_progress')->where('player_id', $player->id)->delete();
             DB::table('player_unlocked_elements')->where('player_id', $player->id)->delete();
 
-            $starters = DB::table('elements')->where('is_starter', true)->pluck('symbol');
-            foreach ($starters as $symbol) {
-                DB::table('player_unlocked_elements')->insert([
-                    'player_id' => $player->id,
-                    'element_symbol' => $symbol,
-                    'unlocked_at' => now(),
-                ]);
+            if (! empty($starters)) {
+                $rows = [];
+                foreach ($starters as $symbol) {
+                    $rows[] = [
+                        'player_id' => $player->id,
+                        'element_symbol' => $symbol,
+                        'unlocked_at' => $now,
+                    ];
+                }
+                DB::table('player_unlocked_elements')->insertOrIgnore($rows);
             }
         });
 
@@ -443,6 +566,117 @@ class PlayerApiController extends Controller
      * @return array<string, mixed>
      */
     private function buildFullState(Player $player): array
+    {
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            return $this->buildFullStatePgsql($player);
+        }
+
+        return $this->buildFullStateEloquent($player);
+    }
+
+    /**
+     * Single-roundtrip Postgres query for GET /api/v1/players/{id}.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildFullStatePgsql(Player $player): array
+    {
+        $pid = $player->id;
+        $row = DB::selectOne("
+            SELECT json_build_object(
+                'campaign', (SELECT row_to_json(t) FROM (SELECT highest_unlocked_stage FROM player_campaign_progress WHERE player_id = ? LIMIT 1) t),
+                'stages', COALESCE((SELECT json_agg(t) FROM (SELECT stage_id, is_cleared, best_time_sec FROM player_stage_progress WHERE player_id = ?) t), '[]'::json),
+                'unlocked_elements', COALESCE((SELECT json_agg(element_symbol) FROM player_unlocked_elements WHERE player_id = ?), '[]'::json),
+                'loadout', (SELECT row_to_json(t) FROM (SELECT slot_0_weapon_id, slot_1_weapon_id, active_slot FROM player_loadouts WHERE player_id = ? LIMIT 1) t),
+                'achievements', COALESCE((SELECT json_agg(t) FROM (SELECT achievement_id, EXTRACT(EPOCH FROM unlocked_at)::bigint AS unlocked_ts FROM player_achievements WHERE player_id = ?) t), '[]'::json),
+                'ach_stats', COALESCE((SELECT json_agg(t) FROM (SELECT stat_key, stat_value FROM player_achievement_stats WHERE player_id = ?) t), '[]'::json),
+                'ach_sets', COALESCE((SELECT json_agg(t) FROM (SELECT set_key, item_value FROM player_achievement_sets WHERE player_id = ?) t), '[]'::json),
+                'settings', (SELECT row_to_json(t) FROM (SELECT device_profile, master_volume, mouse_sensitivity, touch_controls_mode FROM player_settings WHERE player_id = ? ORDER BY device_profile LIMIT 1) t),
+                'hud_items', COALESCE((SELECT json_agg(t) FROM (SELECT device_profile, item_id, pos_x, pos_y, scale FROM player_hud_items WHERE player_id = ?) t), '[]'::json),
+                'creative', (SELECT row_to_json(t) FROM (SELECT best_survival_sec, best_kills, highest_tier FROM player_creative_records WHERE player_id = ? LIMIT 1) t)
+            ) AS payload
+        ", [$pid, $pid, $pid, $pid, $pid, $pid, $pid, $pid, $pid, $pid]);
+
+        $data = json_decode((string) ($row->payload ?? '{}'), true) ?: [];
+
+        $clearedStages = [];
+        $stageBestTimes = [];
+        foreach ($data['stages'] ?? [] as $srow) {
+            $clearedStages[$srow['stage_id']] = (bool) $srow['is_cleared'];
+            if ($srow['best_time_sec'] !== null) {
+                $stageBestTimes[$srow['stage_id']] = (float) $srow['best_time_sec'];
+            }
+        }
+
+        $unlockedAch = [];
+        foreach ($data['achievements'] ?? [] as $arow) {
+            $unlockedAch[$arow['achievement_id']] = (int) $arow['unlocked_ts'];
+        }
+
+        $achStats = [];
+        foreach ($data['ach_stats'] ?? [] as $strow) {
+            $achStats[$strow['stat_key']] = (int) $strow['stat_value'];
+        }
+
+        $achSets = [];
+        foreach ($data['ach_sets'] ?? [] as $setrow) {
+            $achSets[$setrow['set_key']][] = (string) $setrow['item_value'];
+        }
+
+        $settingsRow = $data['settings'] ?? null;
+        $deviceProfile = (string) ($settingsRow['device_profile'] ?? 'desktop');
+        $hudLayout = [];
+        foreach ($data['hud_items'] ?? [] as $hud) {
+            if (($hud['device_profile'] ?? 'desktop') === $deviceProfile) {
+                $hudLayout[$hud['item_id']] = [
+                    'x' => (float) $hud['pos_x'],
+                    'y' => (float) $hud['pos_y'],
+                    'scale' => (float) $hud['scale'],
+                ];
+            }
+        }
+
+        $camp = $data['campaign'] ?? null;
+        $loadout = $data['loadout'] ?? null;
+        $creativeRow = $data['creative'] ?? null;
+
+        return [
+            'player' => $this->formatPlayer($player),
+            'campaign' => [
+                'highest_unlocked_stage' => (int) ($camp['highest_unlocked_stage'] ?? 0),
+                'cleared_stages' => (object) $clearedStages,
+                'stage_best_times' => (object) $stageBestTimes,
+                'unlocked_elements' => array_values($data['unlocked_elements'] ?? []),
+            ],
+            'creative' => [
+                'best_survival_sec' => (float) ($creativeRow['best_survival_sec'] ?? 0.0),
+                'best_kills' => (int) ($creativeRow['best_kills'] ?? 0),
+                'highest_tier' => (int) ($creativeRow['highest_tier'] ?? 1),
+            ],
+            'loadout' => [
+                'slot_0_weapon_id' => (string) ($loadout['slot_0_weapon_id'] ?? 'h2o_sword'),
+                'slot_1_weapon_id' => (string) ($loadout['slot_1_weapon_id'] ?? ''),
+                'active_slot' => (int) ($loadout['active_slot'] ?? 0),
+            ],
+            'achievements' => [
+                'unlocked' => (object) $unlockedAch,
+                'stats' => (object) $achStats,
+                'sets' => (object) $achSets,
+            ],
+            'settings' => [
+                'device_profile' => $deviceProfile,
+                'master_volume' => (float) ($settingsRow['master_volume'] ?? 1.0),
+                'mouse_sensitivity' => (float) ($settingsRow['mouse_sensitivity'] ?? 0.003),
+                'touch_controls_mode' => (int) ($settingsRow['touch_controls_mode'] ?? 0),
+                'hud_layout' => (object) $hudLayout,
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildFullStateEloquent(Player $player): array
     {
         $camp = PlayerCampaignProgress::query()->find($player->id);
         $stages = PlayerStageProgress::query()->where('player_id', $player->id)->get();
@@ -497,6 +731,10 @@ class PlayerApiController extends Controller
             ];
         }
 
+        $creativeRow = DB::table('player_creative_records')
+            ->where('player_id', $player->id)
+            ->first();
+
         return [
             'player' => $this->formatPlayer($player),
             'campaign' => [
@@ -504,6 +742,11 @@ class PlayerApiController extends Controller
                 'cleared_stages' => (object) $clearedStages,
                 'stage_best_times' => (object) $stageBestTimes,
                 'unlocked_elements' => $unlockedElements,
+            ],
+            'creative' => [
+                'best_survival_sec' => (float) ($creativeRow?->best_survival_sec ?? 0.0),
+                'best_kills' => (int) ($creativeRow?->best_kills ?? 0),
+                'highest_tier' => (int) ($creativeRow?->highest_tier ?? 1),
             ],
             'loadout' => [
                 'slot_0_weapon_id' => $loadout?->slot_0_weapon_id ?? 'h2o_sword',
